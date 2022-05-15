@@ -26,4 +26,4 @@ export const TestWidget: FC<TestWidgetProps> = (props) => {
   )
 }
 
-TestWidget.displayName = "BaseWidget"
+TestWidget.displayName = "TestWidget"
