@@ -1,6 +1,6 @@
-export interface InputSetterProps {
-  labelName: string
-  labelDesc?: string
+import { PanelLabelProps } from "@/page/Editor/components/InspectPanel/interface"
+
+export interface InputSetterProps extends PanelLabelProps {
   isDouble?: boolean
   handleChange: (value: any) => void
   placeholder?: string
