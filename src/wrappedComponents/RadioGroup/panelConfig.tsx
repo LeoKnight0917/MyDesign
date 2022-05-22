@@ -10,7 +10,7 @@ const OptionsStyle = {
   color: globalColor(`--${illaPrefix}-grayBlue-04`),
 }
 
-export const RadioGroupPanelConfig: PanelConfig[] = [
+export const RADIO_GROUP_PANEL_CONFIG: PanelConfig[] = [
   {
     id: "radioGroup-options",
     groupName: "Options",
