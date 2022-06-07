@@ -61,12 +61,15 @@ export const WrappedDate: FC<WrappedDateProps> = (props) => {
               disabled={disabled}
               placeholder={placeholder}
               allowClear={showClear}
-              disabledDate={(current) =>
-                current
-                  ? current.isBefore(dayjs(minDate)) ||
-                    current.isAfter(dayjs(maxDate))
+              disabledDate={(current) => {
+                const beforeMinDate = minDate
+                  ? !!current?.isBefore(dayjs(minDate))
                   : false
-              }
+                const afterMaxDate = maxDate
+                  ? !!current?.isAfter(dayjs(maxDate))
+                  : false
+                return beforeMinDate || afterMaxDate
+              }}
               onClear={() => setCurrentValue("")}
               onChange={(value) => {
                 setCurrentValue(value)
