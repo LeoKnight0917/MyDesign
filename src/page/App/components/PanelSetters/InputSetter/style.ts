@@ -1,15 +1,15 @@
 import { css, SerializedStyles } from "@emotion/react"
-import { applySetterStyle } from "@/page/App/components/PanelSetters/style"
+import { applyFixedWidthStyle } from "@/page/App/components/PanelSetters/style"
 
 export const applyInputSetterWrapperStyle = (
-  isFullWidth: boolean = false,
-  isInList: boolean = false,
+  isSetterSingleRow: boolean = false,
 ): SerializedStyles => {
-  return isInList
+  return isSetterSingleRow
     ? css`
         width: 100%;
+        margin-top: 8px;
       `
-    : applySetterStyle(isFullWidth)
+    : applyFixedWidthStyle
 }
 
 export const applyInputSetterStyle = css`
