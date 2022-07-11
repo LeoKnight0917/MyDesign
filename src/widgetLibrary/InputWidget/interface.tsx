@@ -14,4 +14,5 @@ export interface WrappedInputProps
   suffixText?: InputProps["addonAfter"]
   tooltipText?: string
   colorScheme?: InputProps["borderColor"]
+  allowClear?: InputProps["allowClear"]
 }
