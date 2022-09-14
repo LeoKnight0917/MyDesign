@@ -6,19 +6,11 @@ import { getActionList } from "@/redux/currentApp/action/actionSelector"
 import { searchDSLByDisplayName } from "@/redux/currentApp/editor/components/componentsSelector"
 import { RootState } from "@/store"
 import { debounce, get } from "lodash"
-import { getPath } from "@/page/App/components/PanelSetters/InputSetter/baseInput"
 import { VALIDATION_TYPES } from "@/utils/validationFactory"
 import { getExecutionError } from "@/redux/currentApp/executionTree/executionSelector"
 
 export const ChartDataSourceSetter: FC<ChartDataSourceSetterProps> = props => {
-  const {
-    handleUpdateDsl,
-    attrName,
-    value,
-    widgetDisplayName,
-    labelName,
-    labelDesc,
-  } = props
+  const { handleUpdateDsl, widgetDisplayName, labelName, labelDesc } = props
   const actions = useSelector(getActionList)
   const isError = useSelector<RootState, boolean>(state => {
     const errors = getExecutionError(state)
@@ -93,7 +85,7 @@ export const ChartDataSourceSetter: FC<ChartDataSourceSetterProps> = props => {
       selectPlaceholder="Select a query or transformer"
       inputPlaceholder="{{}}"
       onChangeInput={debounceHandleChangeInput}
-      path={getPath(attrName, widgetDisplayName)}
+      path={`${widgetDisplayName}.dataSourceJS`}
       options={selectedOptions}
       expectedType={VALIDATION_TYPES.OBJECT}
       onChangeSelect={handleChangeSelect}
@@ -104,3 +96,5 @@ export const ChartDataSourceSetter: FC<ChartDataSourceSetterProps> = props => {
     />
   )
 }
+
+ChartDataSourceSetter.displayName = "ChartDataSourceSetter"
