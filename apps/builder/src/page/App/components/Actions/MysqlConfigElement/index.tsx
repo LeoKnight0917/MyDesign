@@ -29,8 +29,6 @@ import {
   MysqlResource,
   MysqlSSL,
   Resource,
-  RestApiAuth,
-  RestApiResource,
 } from "@/redux/resource/resourceState"
 import { Api } from "@/api/base"
 import { resourceActions } from "@/redux/resource/resourceSlice"
@@ -108,7 +106,7 @@ export const MysqlConfigElement: FC<MysqlConfigElementProps> = (props) => {
             },
           )
         } else {
-          Api.request<Resource<RestApiResource<RestApiAuth>>>(
+          Api.request<Resource<MysqlResource>>(
             {
               method: "POST",
               url: `/resources`,
