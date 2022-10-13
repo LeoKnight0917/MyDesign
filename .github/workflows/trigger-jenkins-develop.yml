@@ -1,4 +1,4 @@
-name: trigger jenkins job illa-builder-develop
+name: jenkins-illa-builder-develop
 on:
   push:
     branches:
