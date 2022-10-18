@@ -70,7 +70,7 @@ export const TabListSetter: FC<ViewSetterProps> = memo(
         <div css={setterPublicWrapper}>
           <div css={viewSetterWrapperStyle}>
             <Header
-              labelName="view"
+              labelName="tab"
               addAction={handleAddViewItem}
               hasAddAction
             />
