@@ -19,6 +19,10 @@ interface ProviderProps {
   componentNode: ComponentNode
   handleUpdateDsl: (attrPath: string, value: any) => void
   handleUpdateMultiAttrDSL?: (updateSlice: Record<string, any>) => void
+  handleUpdateOtherMultiAttrDSL?: (
+    displayName: string,
+    updateSlice: Record<string, any>,
+  ) => void
   children: ReactNode
 }
 
@@ -121,9 +125,11 @@ export const ViewListSetterProvider: FC<ProviderProps> = (props) => {
         id: generateViewItemId(),
       }
       const updatedArray = [...viewsList, targetOptionItem]
-      handleUpdateDsl(attrPath, updatedArray)
+      handleUpdateMultiAttrDSL?.({
+        [attrPath]: updatedArray,
+      })
     },
-    [viewsList, allViewsKeys, handleUpdateDsl, attrPath],
+    [viewsList, allViewsKeys, handleUpdateMultiAttrDSL, attrPath],
   )
 
   const handleUpdateCurrentViewIndex = useCallback(
