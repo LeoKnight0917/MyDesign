@@ -10,6 +10,8 @@ import { getExecutionResult } from "@/redux/currentApp/executionTree/executionSe
 import { cloneDeep, get } from "lodash"
 import { ComponentNode } from "@/redux/currentApp/editor/components/componentsState"
 import { componentsActions } from "@/redux/currentApp/editor/components/componentsSlice"
+import { generateComponentNode } from "@/utils/generators/generateComponentNode"
+import { BasicContainerConfig } from "@/widgetLibrary/BasicContainer/BasicContainer"
 
 interface ProviderProps {
   viewsList: ViewItemShape[]
@@ -19,6 +21,10 @@ interface ProviderProps {
   componentNode: ComponentNode
   handleUpdateDsl: (attrPath: string, value: any) => void
   handleUpdateMultiAttrDSL?: (updateSlice: Record<string, any>) => void
+  handleUpdateOtherMultiAttrDSL?: (
+    displayName: string,
+    updateSlice: Record<string, any>,
+  ) => void
   children: ReactNode
 }
 
@@ -36,7 +42,6 @@ export const ViewListSetterProvider: FC<ProviderProps> = (props) => {
   const {
     viewsList,
     attrPath,
-    handleUpdateDsl,
     widgetDisplayName,
     handleUpdateMultiAttrDSL,
     componentNode,
@@ -114,6 +119,10 @@ export const ViewListSetterProvider: FC<ProviderProps> = (props) => {
         },
       )
       if (!targetOptionItem) return
+      const newChildrenNodes = generateComponentNode(
+        BasicContainerConfig,
+        componentNode.displayName,
+      )
       const newItem = generateNewViewItem(allViewsKeys)
       targetOptionItem = {
         ...targetOptionItem,
@@ -121,9 +130,19 @@ export const ViewListSetterProvider: FC<ProviderProps> = (props) => {
         id: generateViewItemId(),
       }
       const updatedArray = [...viewsList, targetOptionItem]
-      handleUpdateDsl(attrPath, updatedArray)
+      handleUpdateMultiAttrDSL?.({
+        [attrPath]: updatedArray,
+      })
+      dispatch(componentsActions.addComponentReducer([newChildrenNodes]))
     },
-    [viewsList, allViewsKeys, handleUpdateDsl, attrPath],
+    [
+      viewsList,
+      componentNode.displayName,
+      allViewsKeys,
+      handleUpdateMultiAttrDSL,
+      attrPath,
+      dispatch,
+    ],
   )
 
   const handleUpdateCurrentViewIndex = useCallback(
