@@ -17,10 +17,10 @@ import {
 } from "./style"
 import { DragIconAndLabelProps } from "./interface"
 import { BaseModal } from "@/page/App/components/PanelSetters/PublicComponent/Modal"
-import { ColumnListSetterContext } from "@/page/App/components/PanelSetters/TableSetter/ColumnSetter/context/columnListContext"
+import { ColumnListSetterContext } from "./context/columnListContext"
 
 export const DragIconAndLabel: FC<DragIconAndLabelProps> = (props) => {
-  const { index, label, visible, custom } = props
+  const { index, title } = props
   const [modalVisible, setModalVisible] = useState(false)
   const {
     widgetDisplayName,
@@ -29,6 +29,8 @@ export const DragIconAndLabel: FC<DragIconAndLabelProps> = (props) => {
     handleUpdateItemVisible,
     handleDeleteColumnItem,
   } = useContext(ColumnListSetterContext)
+
+  console.log(childrenSetter, "childrenSetter")
 
   const { t } = useTranslation()
 
@@ -43,7 +45,7 @@ export const DragIconAndLabel: FC<DragIconAndLabelProps> = (props) => {
       popupVisible={modalVisible}
       content={
         <BaseModal
-          title={label ?? ""}
+          title={title ?? ""}
           handleCloseModal={handleCloseModal}
           attrPath={`${attrPath}.${index}`}
           widgetDisplayName={widgetDisplayName}
@@ -64,7 +66,7 @@ export const DragIconAndLabel: FC<DragIconAndLabelProps> = (props) => {
             <DragPointIcon />
           </span>
           <span css={labelNameWrapperStyle}>
-            {label ||
+            {title ||
               t("editor.inspect.setter_content.option_list.list_no_label")}
           </span>
         </div>
@@ -72,23 +74,12 @@ export const DragIconAndLabel: FC<DragIconAndLabelProps> = (props) => {
           <span
             css={baseIconStyle}
             onClick={(event) => {
-              handleUpdateItemVisible(`${attrPath}.${index}.visible`, !visible)
+              handleDeleteColumnItem(index)
               event.stopPropagation()
             }}
           >
-            {visible ? <EyeOnIcon /> : <EyeOffIcon />}
+            <ReduceIcon />
           </span>
-          {custom ? (
-            <span
-              css={baseIconStyle}
-              onClick={(event) => {
-                handleDeleteColumnItem(index)
-                event.stopPropagation()
-              }}
-            >
-              <ReduceIcon />
-            </span>
-          ) : null}
         </div>
       </div>
     </Trigger>
