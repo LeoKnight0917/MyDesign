@@ -1,6 +1,6 @@
 import { FC, memo, useCallback, useContext, useMemo } from "react"
 import { useDispatch, useSelector } from "react-redux"
-import { cloneDeep, get } from "lodash"
+import { cloneDeep, get, set } from "lodash"
 import { widgetBuilder } from "@/widgetLibrary/widgetBuilder"
 import { TransformWidgetProps } from "@/widgetLibrary/PublicSector/TransformWidgetWrapper/interface"
 import {
@@ -15,6 +15,7 @@ import { applyWrapperStylesStyle } from "@/widgetLibrary/PublicSector/TransformW
 import { RootState } from "@/store"
 import {
   getCanvas,
+  getContainerListDisplayNameMappedChildrenNodeDisplayName,
   searchDsl,
 } from "@/redux/currentApp/editor/components/componentsSelector"
 import { ComponentNode } from "@/redux/currentApp/editor/components/componentsState"
@@ -25,6 +26,7 @@ import {
 } from "@/page/App/components/DotPanel/calc"
 import { componentsActions } from "@/redux/currentApp/editor/components/componentsSlice"
 import { isObject } from "@/utils/typeHelper"
+import { evaluateDynamicString } from "@/utils/evaluateDynamicString"
 
 export const getEventScripts = (events: EventsInProps[], eventType: string) => {
   return events.filter((event) => {
@@ -35,11 +37,14 @@ export const getEventScripts = (events: EventsInProps[], eventType: string) => {
 export const TransformWidgetWrapper: FC<TransformWidgetProps> = memo(
   (props: TransformWidgetProps) => {
     const { componentNode } = props
-
+    const displayNameMapProps = useSelector(getExecutionResult)
     const { displayName, type, w, h, unitW, unitH, childrenNode } =
       componentNode
 
-    const displayNameMapProps = useSelector(getExecutionResult)
+    const realProps = useMemo(
+      () => displayNameMapProps[displayName] ?? {},
+      [displayName, displayNameMapProps],
+    )
     const { handleUpdateGlobalData, handleDeleteGlobalData } =
       useContext(GLOBAL_DATA_CONTEXT)
     const dispatch = useDispatch()
@@ -55,6 +60,35 @@ export const TransformWidgetWrapper: FC<TransformWidgetProps> = memo(
         return []
       },
     )
+
+    const containerListMapChildName = useSelector(
+      getContainerListDisplayNameMappedChildrenNodeDisplayName,
+    )
+
+    const listContainerDisabled = useMemo(() => {
+      const listWidgetDisplayNames = Object.keys(containerListMapChildName)
+      let currentListDisplayName = ""
+      for (let i = 0; i < listWidgetDisplayNames.length; i++) {
+        if (
+          containerListMapChildName[listWidgetDisplayNames[i]].includes(
+            displayName,
+          )
+        ) {
+          currentListDisplayName = listWidgetDisplayNames[i]
+          break
+        }
+      }
+      if (!currentListDisplayName) return realProps?.disabled || false
+      const listWidgetProps = displayNameMapProps[currentListDisplayName]
+      if (Object.hasOwn(listWidgetProps, "disabled"))
+        return listWidgetProps.disabled
+      return realProps?.disabled || false
+    }, [
+      containerListMapChildName,
+      displayName,
+      displayNameMapProps,
+      realProps?.disabled,
+    ])
 
     const updateComponentHeight = useCallback(
       (newHeight: number) => {
@@ -107,11 +141,6 @@ export const TransformWidgetWrapper: FC<TransformWidgetProps> = memo(
         }
       },
       [allComponents, componentNode, dispatch],
-    )
-
-    const realProps = useMemo(
-      () => displayNameMapProps[displayName] ?? {},
-      [displayName, displayNameMapProps],
     )
 
     const handleUpdateDsl = useCallback(
@@ -279,6 +308,31 @@ export const TransformWidgetWrapper: FC<TransformWidgetProps> = memo(
       })
     }, [getOnColumnFiltersChangeEventScripts])
 
+    const handleOnRowSelect = useCallback(() => {
+      const originEvents = get(componentNode.props, "events", [])
+      const dynamicPaths = get(componentNode.props, "$dynamicAttrPaths", [])
+      const needRunEvents = cloneDeep(originEvents)
+      dynamicPaths?.forEach((path: string) => {
+        const realPath = path.split(".").slice(1).join(".")
+        try {
+          const dynamicString = get(needRunEvents, realPath, "")
+          if (dynamicString) {
+            const calcValue = evaluateDynamicString(
+              "",
+              dynamicString,
+              BUILDER_CALC_CONTEXT,
+            )
+            set(needRunEvents, realPath, calcValue)
+          }
+        } catch (e) {
+          console.log(e)
+        }
+      })
+      needRunEvents.forEach((scriptObj: any) => {
+        runEventHandler(scriptObj, BUILDER_CALC_CONTEXT)
+      })
+    }, [componentNode.props])
+
     const getOnFormSubmitEventScripts = useCallback(() => {
       const events = get(realProps, "events")
       if (events) {
@@ -307,11 +361,10 @@ export const TransformWidgetWrapper: FC<TransformWidgetProps> = memo(
       })
     }, [getOnFormInvalidEventScripts])
 
-    if (!type) return null
     const widget = widgetBuilder(type)
     if (!widget) return null
-    const Component = widget.widget
 
+    const Component = widget.widget
     const {
       hidden,
       borderColor,
@@ -365,6 +418,8 @@ export const TransformWidgetWrapper: FC<TransformWidgetProps> = memo(
           componentNode={componentNode}
           handleOnFocus={handleOnFocus}
           handleOnBlur={handleOnBlur}
+          handleOnRowSelect={handleOnRowSelect}
+          disabled={listContainerDisabled}
         />
       </div>
     )
