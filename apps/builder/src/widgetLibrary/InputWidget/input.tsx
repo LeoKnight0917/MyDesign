@@ -26,6 +26,8 @@ export const WrappedInput = forwardRef<HTMLInputElement, WrappedInputProps>(
       colorScheme,
       handleUpdateDsl,
       handleOnChange,
+      handleOnFocus,
+      handleOnBlur,
       allowClear,
       maxLength,
       minLength,
@@ -45,6 +47,8 @@ export const WrappedInput = forwardRef<HTMLInputElement, WrappedInputProps>(
         addBefore={prefixText}
         suffix={suffixIcon}
         addAfter={suffixText}
+        onFocus={handleOnFocus}
+        onBlur={handleOnBlur}
         onChange={(value) => {
           new Promise((resolve) => {
             const message = getValidateMessage(value)
