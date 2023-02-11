@@ -67,12 +67,12 @@ export const ClickhouseConfigElement: FC<ClickhouseConfigElementProps> = (
       data,
       {
         host: data.host,
-        port: +data.port,
+        port: data.port,
         username: data.username,
         password: data.password,
         databaseName: data.databaseName,
         ssl: generateSSLConfig(sslOpen, data, "clickhouse"),
-      },
+      } as ClickhouseResource,
       "clickhouse",
       setTestLoading,
     )
