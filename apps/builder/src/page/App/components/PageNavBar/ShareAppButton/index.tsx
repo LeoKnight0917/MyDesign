@@ -1,39 +1,40 @@
 import { UpgradeIcon } from "@illa-public/icon"
-import { ShareAppPC } from "@illa-public/invite-modal/ShareApp/pc"
+import { ShareAppPC } from "@illa-public/invite-modal"
 import { useUpgradeModal } from "@illa-public/upgrade-modal"
 import {
   getCurrentTeamInfo,
   getCurrentUser,
   teamActions,
 } from "@illa-public/user-data"
-import { canManageInvite } from "@illa-public/user-role-utils"
+import {
+  canManageInvite,
+  canUseUpgradeFeature,
+} from "@illa-public/user-role-utils"
 import { isCloudVersion, useCopyToClipboard } from "@illa-public/utils"
-import { FC, useCallback, useState } from "react"
+import { FC, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useDispatch, useSelector } from "react-redux"
-import { Button, ContributeIcon, getColor } from "@illa-design/react"
+import { Button, getColor } from "@illa-design/react"
 import { ShareAppButtonProps } from "@/page/App/components/PageNavBar/ShareAppButton/interface"
 import { appInfoActions } from "@/redux/currentApp/appInfo/appInfoSlice"
 
 export const ShareAppButton: FC<ShareAppButtonProps> = (props) => {
   const { t } = useTranslation()
-  const { appInfo, canUseBillingFeature } = props
+  const { appInfo } = props
 
   const currentUserInfo = useSelector(getCurrentUser)
 
   const teamInfo = useSelector(getCurrentTeamInfo)!!
 
+  const canUseBillingFeature = canUseUpgradeFeature(
+    teamInfo?.myRole,
+    teamInfo?.totalTeamLicense?.teamLicensePurchased,
+    teamInfo?.totalTeamLicense?.teamLicenseAllPaid,
+  )
+
   const upgradeModal = useUpgradeModal()
   const [shareModalVisible, setShareModalVisible] = useState(false)
   const copyToClipboard = useCopyToClipboard()
-
-  const openInviteModal = useCallback(() => {
-    if (isCloudVersion && !canUseBillingFeature) {
-      upgradeModal({ modalType: "upgrade" })
-      return
-    }
-    setShareModalVisible(true)
-  }, [canUseBillingFeature, upgradeModal])
 
   const dispatch = useDispatch()
 
@@ -53,19 +54,16 @@ export const ShareAppButton: FC<ShareAppButtonProps> = (props) => {
             <UpgradeIcon color={getColor("techPurple", "01")} />
           )
         }
-        onClick={openInviteModal}
+        onClick={() => {
+          if (isCloudVersion && !canUseBillingFeature) {
+            upgradeModal({ modalType: "upgrade" })
+            return
+          }
+          setShareModalVisible(true)
+        }}
       >
         {t("share")}
       </Button>
-      {isCloudVersion && (
-        <Button
-          colorScheme="grayBlue"
-          onClick={openInviteModal}
-          leftIcon={<ContributeIcon c={getColor("grayBlue", "02")} />}
-        >
-          {t("contribute")}
-        </Button>
-      )}
       {shareModalVisible && (
         <ShareAppPC
           redirectUrl={`${import.meta.env.ILLA_BUILDER_URL}/${
@@ -148,6 +146,7 @@ export const ShareAppButton: FC<ShareAppButtonProps> = (props) => {
               }),
             )
           }}
+          canUseBillingFeature={canUseBillingFeature}
         />
       )}
     </>
