@@ -14,6 +14,8 @@ export const appInfoAsync = (
 ) => {
   const { payload } = action
   switch (reduxAction) {
+    case "updateAppContributeReducer":
+    case "updateAppPublicReducer":
     case "updateAppNameReducer":
     case "updateAppInfoReducer": {
       Connection.getTextRoom("app", currentAppID)?.send(
