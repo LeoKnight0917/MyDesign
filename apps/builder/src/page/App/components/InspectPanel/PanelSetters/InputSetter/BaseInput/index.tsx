@@ -1,4 +1,5 @@
 import { ILLA_MIXPANEL_EVENT_TYPE } from "@illa-public/mixpanel-utils"
+import { isString } from "lodash"
 import { FC, useCallback, useMemo } from "react"
 import { useSelector } from "react-redux"
 import { CodeEditor } from "@/components/CodeEditor"
@@ -69,6 +70,14 @@ const BaseInput: FC<NewBaseInputSetterProps> = (props) => {
         value ?? defaultValue,
         currentListDisplayName,
       )
+    }
+
+    if (value === undefined && defaultValue === undefined) {
+      return undefined
+    }
+
+    if (!isString(value ?? defaultValue)) {
+      return `{{ ${value ?? defaultValue} }}`
     }
     return (value ?? defaultValue) || ""
   }, [currentListDisplayName, defaultValue, value])
