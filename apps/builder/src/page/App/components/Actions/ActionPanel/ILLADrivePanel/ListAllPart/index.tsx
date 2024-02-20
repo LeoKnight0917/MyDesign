@@ -19,6 +19,14 @@ export const ListAllPart: FC<ILLADriveActionPartProps> = (props) => {
   const { handleOptionsValueChange } = props
   const filterType = commandArgs.filterType
   const expirationType = commandArgs.expirationType
+  const sortByeOptions = [
+    "id",
+    "lastModifiedAt",
+    "lastModifiedBy",
+    "name",
+    "contentType",
+    "size",
+  ]
 
   const FileUrlExpiredTypeOption = [
     {
@@ -138,6 +146,7 @@ export const ListAllPart: FC<ILLADriveActionPartProps> = (props) => {
         expectedType={VALIDATION_TYPES.NUMBER}
       />
       <SortOperate
+        sortByeOptions={sortByeOptions}
         commandArgs={commandArgs}
         handleOptionsValueChange={handleOptionsValueChange}
       />
